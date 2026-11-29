@@ -274,7 +274,7 @@ https://doi.org/10.1016/j.cels.2016.08.011
 
 ## Author
 
-Computer Engineering Student | Bioinformatics Minor
+Zuhair Rassiwala Computer Engineering Student | Bioinformatics Minor
 
 University of California, Santa Cruz
 
