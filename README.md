@@ -160,14 +160,23 @@ across training folds, rather than confidence intervals.
 
 ## Feature Ablation Experiment
 
-Three feature sets were compared using identical classification
-algorithms and donor-wise evaluation procedures.
+The table and figures below compare four feature sets using the same
+classifier and leave-one-donor-out splits. In the original
+marker-free run, INS, GCG, and SST were removed **after** total-count
+normalization, so their counts still affected how the other genes were scaled.
+
+The pipeline now also runs a fourth comparison: it removes INS, GCG, and SST
+from raw counts first, then scales the remaining counts to 10,000 per cell
+and applies log1p. That run uses the same cells, donor splits, and classifier
+as the original comparison. Run `python reproduce.py` to regenerate the
+comparison figures and CSVs.
 
 | Feature Set | Accuracy | Balanced Accuracy | Macro F1 |
 |---|---:|---:|---:|
 | All Genes | 99.36% | 99.06% | 99.02% |
 | INS, GCG, SST Only | 98.62% | 98.31% | 97.97% |
-| Without INS, GCG, SST | 99.30% | 99.15% | 98.87% |
+| Without INS, GCG, SST (removed after normalization) | 99.30% | 99.15% | 98.87% |
+| Without INS, GCG, SST (removed before normalization) | 99.41% | 99.03% | 99.00% |
 
 ![Model comparison](results/model_comparison.png)
 
@@ -177,8 +186,10 @@ algorithms and donor-wise evaluation procedures.
 
 - Three canonical hormone marker features achieved 98.62%
   classification accuracy.
-- Removing the three canonical markers reduced accuracy
-  by only 0.06 percentage points.
+- Removing the markers after normalization reduced accuracy by 0.06
+  percentage points. Removing them before normalization gave 99.41%
+  accuracy versus 99.36% for all genes. Balanced accuracy was slightly
+  lower, and four donors are not enough to establish a performance gain.
 - Broader gene expression patterns remained highly predictive
   of pancreatic cell identity.
 - All three feature sets performed well across the four
@@ -213,8 +224,10 @@ The pipeline automatically:
 6. Calculates gene coefficient rankings.
 7. Performs feature ablation experiments.
 
-All generated figures and evaluation metrics are saved
-in the `results/` directory.
+All generated figures and evaluation metrics are saved in the `results/`
+directory. If the processed dataset already exists, rerun just the feature
+comparison with `python model_comparison.py`. Run the preprocessing regression
+tests with `python -m unittest discover -s tests`.
 
 ## Repository Structure
 
@@ -224,6 +237,8 @@ pancreas-project/
 ├── train.py
 ├── gene_importance.py
 ├── model_comparison.py
+├── marker_ablation.py
+├── tests/
 ├── reproduce.py
 ├── requirements.txt
 ├── .gitignore
@@ -237,6 +252,7 @@ pancreas-project/
 | train.py | Classification and donor-wise validation |
 | gene_importance.py | Model coefficient analysis |
 | model_comparison.py | Feature ablation experiments |
+| marker_ablation.py | Raw-count marker removal and normalization |
 | reproduce.py | Complete reproducibility pipeline |
 | requirements.txt | Python dependency versions |
 
@@ -249,8 +265,8 @@ pancreas-project/
   rather than independently discovering cell types.
 - Predictive gene coefficients do not establish biological
   causation.
-- Marker genes were removed after normalization, meaning
-  their original counts still influenced normalization.
+- The original marker-free result used post-normalization removal; the
+  new pre-normalization run is reported separately.
 - The classification task is restricted to three known
   pancreatic endocrine cell types.
 
@@ -258,7 +274,6 @@ pancreas-project/
 
 - Validate the classifier on independent pancreas datasets.
 - Compare logistic regression with alternative classifiers.
-- Perform marker ablation before normalization.
 - Investigate misclassified cells and donor-specific variation.
 - Extend classification to additional pancreatic cell types.
 - Explore dimensionality reduction and UMAP visualization.

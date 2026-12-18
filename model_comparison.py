@@ -5,6 +5,8 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 
+from marker_ablation import normalize_without_markers
+
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
@@ -31,7 +33,7 @@ cell_types = ["alpha", "beta", "delta"]
 unique_donors = sorted(set(donors))
 
 
-# STEP 2: Define the three feature sets
+# STEP 2: Define feature sets, preserving the original three comparisons.
 
 markers = ["INS", "GCG", "SST"]
 
@@ -43,24 +45,23 @@ if missing:
 marker_mask = np.isin(genes, markers)
 
 feature_sets = {
-    "All genes": np.ones(len(genes), dtype=bool),
-    "Markers only": marker_mask,
-    "Without markers": ~marker_mask
+    "All genes": X,
+    "Markers only": X[:, marker_mask],
+    "Without markers (after norm.)": X[:, ~marker_mask],
+    "Without markers (before norm.)": normalize_without_markers(adata, markers),
 }
 
 results = []
 summary = []
 
 
-# STEP 3: Loop through the three experiments
+# STEP 3: Loop through the four experiments
 
-for model_name, feature_mask in feature_sets.items():
+for model_name, X_selected in feature_sets.items():
 
     print("\n" + "=" * 50)
     print(f"MODEL: {model_name}")
     print("=" * 50)
-
-    X_selected = X[:, feature_mask]
 
     print("Number of genes:", X_selected.shape[1])
 
@@ -204,7 +205,7 @@ for i, (column, label, color) in enumerate(metrics):
     )
 
 ax.set_xticks(positions)
-ax.set_xticklabels(summary_df["model"])
+ax.set_xticklabels(summary_df["model"].str.replace(" (", "\n(", regex=False))
 ax.set_ylabel("Performance (%)")
 ax.set_title("Pancreatic Cell Classification: Feature Ablation")
 ax.set_ylim(0, 110)
